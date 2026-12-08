@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>عالم الذكريات مع بسمة</title>
+  <style>
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle, #2c1b4d, #0f091a);
+      color: #fff; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; overflow-x: hidden;
+      padding: 20px 0;
+    }
+    .container {
+      width: 90%; max-width: 540px;
+      background: rgba(255, 255, 255, 0.05); padding: 28px;
+      border-radius: 30px; backdrop-filter: blur(15px);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .spinner {
+      width: 60px; height: 60px;
+      border: 5px solid rgba(255,255,255,0.1);
+      border-top-color: #ff477e; border-radius: 50%;
+      animation: spin 1s linear infinite; margin: 0 auto 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .hidden { display: none !important; }
+    h1 { color: #ff477e; margin-bottom: 10px; }
+    h3 { color: #ffb3c6; margin-top: 20px; }
+    p { line-height: 1.6; color: #e0d0ff; margin-bottom: 15px; }
+    input[type="text"] {
+      width: 100%; padding: 15px; margin-bottom: 20px;
+      border-radius: 15px; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(0,0,0,0.4); color: #fff;
+      font-size: 18px; text-align: center; box-sizing: border-box;
+    }
+    button {
+      background: linear-gradient(135deg, #ff477e, #ff70a6);
+      color: white; border: none; padding: 14px 25px;
+      font-size: 17px; font-weight: bold; border-radius: 15px;
+      cursor: pointer; transition: transform 0.2s; width: 100%;
+    }
+    button:hover { transform: scale(1.03); }
+    .memory-card {
+      background: rgba(255, 255, 255, 0.08); padding: 18px;
+      border-radius: 20px; margin-bottom: 16px; text-align: right;
+    }
+    .level-btn {
+      background: #4a286a; border: 1px solid #ff477e;
+      color: white; padding: 14px; margin: 8px 0;
+      border-radius: 15px; width: 100%; cursor: pointer; font-size: 16px;
+      text-align: right; display: flex; justify-content: space-between; align-items: center;
+    }
+    .quiz-box {
+      background: rgba(255, 255, 255, 0.08); padding: 18px;
+      border-radius: 20px; margin-top: 18px; text-align: right;
+    }
+    .quiz-options {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px;
+    }
+    .opt-btn {
+      background: rgba(255, 71, 126, 0.2); border: 1px solid #ff477e;
+      padding: 12px; font-size: 15px; border-radius: 12px; color: #fff;
+    }
+    .opt-btn.correct { background: #2ecc71; border-color: #2ecc71; color: #0f091a; font-weight: bold; }
+    .opt-btn.wrong { background: #e74c3c; border-color: #e74c3c; }
+    .timeline-item {
+      background: rgba(0, 0, 0, 0.25); padding: 12px 15px;
+      border-radius: 14px; margin-bottom: 10px; border-right: 4px solid #ff477e;
+      text-align: right;
+    }
+    .love-message {
+      background: linear-gradient(135deg, rgba(255, 71, 126, 0.22), rgba(155, 77, 255, 0.22));
+      border: 1px solid #ff477e; padding: 20px; border-radius: 20px;
+      margin-top: 15px; font-size: 20px; font-weight: bold; color: #fff;
+      min-height: 64px; display: flex; align-items: center; justify-content: center;
+      text-align: center; text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .gallery-item img {
+      width: 100%; border-radius: 15px; transition: opacity 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. شاشة الترحيب -->
+  <div id="welcomeScreen" class="container">
+    <div style="font-size: 60px; margin-bottom: 15px;">💖</div>
+    <h1>مفاجأة خاصة جداً</h1>
+    <p>هنا جمعت كل تفاصيل حكايتنا وأجمل ذكرياتي معاكي.</p>
+    <button onclick="startExperience()">اضغطي هنا لرؤية المفاجأة ✨</button>
+  </div>
+
+  <!-- 2. شاشة التحميل -->
+  <div id="loader" class="container hidden">
+    <div class="spinner"></div>
+    <h2>ثواني يا روحي...</h2>
+    <p>بنجهز عالمنا الخاص مع بسمة</p>
+  </div>
+
+  <!-- 3. شاشة القفل -->
+  <div id="lockScreen" class="container hidden">
+    <div style="font-size: 50px; margin-bottom: 10px;">🔐</div>
+    <h1>أهلاً بيكي يا بسمة</h1>
+    <p>اكتبي الباسورد عشان نفتح الحكاية</p>
+    <input type="text" id="passInput" placeholder="اكتبي الباسورد هنا...">
+    <button onclick="checkPass()">فتح المفاجأة 🌸</button>
+    <p id="errorMsg" style="color: #ff6666; margin-top: 15px;"></p>
+  </div>
+
+  <!-- 4. شاشة الذكريات والمفاجآت -->
+  <div id="memoriesScreen" class="container hidden">
+    <h1>بحبك يا بسمة ❤️</h1>
+    <p>انتي نور عيني وأحلى حاجة حصلتلي.</p>
+
+    <!-- مشغل الأغنية -->
+    <div style="margin-bottom: 20px;">
+      <p style="font-size: 14px; margin-bottom: 8px;">🎵 من يوم جات عيونه في عنيا</p>
+      <audio id="mySong" loop preload="auto" controls style="width: 100%;">
+        <source src="men_youm_gat_eyouno.mp3" type="audio/mpeg">
+        متصفحك لا يدعم تشغيل الصوت.
+      </audio>
+    </div>
+
+    <!-- التواريخ والمحطات المهمة -->
+    <div class="memory-card">
+      <h4>📅 محطات في طريقنا</h4>
+      <div class="timeline-item">💬 <strong>أول مرة اتكلمنا:</strong> 11/10/2026</div>
+      <div class="timeline-item">👀 <strong>أول مرة اتقابلنا:</strong> 14/10/2026</div>
+      <div class="timeline-item">✈️ <strong>أول يوم سافرنا فيه:</strong> 20/10/2026</div>
+    </div>
+
+    <!-- أسئلة الحب والمعلومات الشخصية -->
+    <div class="quiz-box">
+      <h4>🧩 اختبار الحب والمعلومات</h4>
+
+      <p style="margin-top: 15px; font-weight: bold;">1. أنا بدرس في كلية إيه؟</p>
+      <div class="quiz-options">
+        <button class="opt-btn" onclick="checkQuiz(this, true, 'res1')">حاسبات ومعلومات</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res1')">هندسة</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res1')">تجارة</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res1')">آداب</button>
+      </div>
+      <p id="res1" style="margin-top: 8px; font-weight: bold;"></p>
+
+      <p style="margin-top: 15px; font-weight: bold;">2. أنا أصلي منين؟</p>
+      <div class="quiz-options">
+        <button class="opt-btn" onclick="checkQuiz(this, true, 'res2')">سوهاج</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res2')">القاهرة</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res2')">الإسكندرية</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res2')">أسيوط</button>
+      </div>
+      <p id="res2" style="margin-top: 8px; font-weight: bold;"></p>
+
+      <p style="margin-top: 15px; font-weight: bold;">3. عيد ميلادي يوم كام؟</p>
+      <div class="quiz-options">
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res3')">14/10</button>
+        <button class="opt-btn" onclick="checkQuiz(this, true, 'res3')">27/8</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res3')">20/3</button>
+        <button class="opt-btn" onclick="checkQuiz(this, false, 'res3')">11/10</button>
+      </div>
+      <p id="res3" style="margin-top: 8px; font-weight: bold;"></p>
+    </div>
+
+    <!-- الهدايا والأكلات الأولى -->
+    <div class="memory-card" style="margin-top: 18px;">
+      <h4>🎁 البدايات الجميلة</h4>
+      <p>🩺 <strong>أول هدية جبتهالك:</strong> سماعة دكتور لونها بينك.</p>
+      <p>📿 <strong>أول هدية جبتيهالي:</strong> انسيال.</p>
+      <p>🍽️ <strong>أول أكلة كلناها سوا:</strong> فراخ وطاجن مكرونة موتزاريلا.</p>
+    </div>
+
+    <!-- مكتبة الذكريات التفاعلية -->
+    <div class="quiz-box">
+      <h3>📖 ذكرياتنا الغالية</h3>
+
+      <button class="level-btn" onclick="toggleMemory('mem1')"><span>اضغطي هنا لعرض الذكرى الأولى: اللقاء الأول 📍</span> 👁️</button>
+      <div id="mem1" class="timeline-item hidden">
+        أول يوم عيني جت في عينك واتقابلنا كان في العريش عند محل كوشي. لحظة ما تتنسيش!
+      </div>
+
+      <button class="level-btn" onclick="toggleMemory('mem2')"><span>اضغطي هنا لعرض الذكرى الثانية: مين بدأ بالحب ❤️</span> 👁️</button>
+      <div id="mem2" class="timeline-item hidden">
+        تفضل الذكريات شاهدة إني أنا اللي بدأت بالحب، ومن يومها وأنتي ملكتي قلبي.
+      </div>
+
+      <button class="level-btn" onclick="toggleMemory('mem3')"><span>اضغطي هنا لعرض الذكرى الثالثة: يوم الكروكس 🩴</span> 👁️</button>
+      <div id="mem3" class="timeline-item hidden">
+        فاكرة اليوم اللي نزلت فيه مخصوص واشتريت كروكس؟ كل تفصيلة صغيرة عشتها معاكي ليها عندي ذكرى.
+      </div>
+
+      <button class="level-btn" onclick="toggleMemory('mem4')"><span>اضغطي هنا لعرض الذكرى الرابعة: خناقاتنا 🌪️</span> 👁️</button>
+      <div id="mem4" class="timeline-item hidden">
+        اتخانقنا كتير وعدت علينا أيام صعبة، بس كل خناقة كانت بتأكد لي إني مقدرش أستغني عنك.
+      </div>
+
+      <button class="level-btn" onclick="toggleMemory('mem5')"><span>اضغطي هنا لعرض الذكرى الخامسة: التعارف على مامتها في البلد 🏡</span> 👁️</button>
+      <div id="mem5" class="timeline-item hidden">
+        يوم ما عرفت مامتك وأهلك في البلد، حسيت وقتها إنك بقيتي جزء من دمي وحياتي كلها.
+      </div>
+
+      <button class="level-btn" onclick="toggleMemory('mem6')"><span>اضغطي هنا لعرض الذكرى السادسة: السفر وتذكرة العربية 🎫</span> 👁️</button>
+      <div id="mem6" class="timeline-item hidden">
+        لما رجعنا مع بعض من السفر، رميتيلي التذكرة من العربية كدة بحركتك العفوية اللي خطفت قلبي.
+      </div>
+
+      <button class="level-btn" onclick="toggleMemory('mem7')"><span>اضغطي هنا لعرض الذكرى السابعة: الأتوبيس والأهل والصداقة 🚌</span> 👁️</button>
+      <div id="mem7" class="timeline-item hidden">
+        في الأتوبيس لما قابلتي صحبتك وعرفتيني عليها، وكمان عرفتي مامتها وأختك عليا وكلمتني.. فرحت بيكي وبطيبتك قدام الكل.
+      </div>
+    </div>
+
+    <!-- سلسلة رسائل الحب التفاعلية المتتالية -->
+    <div class="quiz-box">
+      <h3>💌 كلام حب ليكي يا بسمة</h3>
+      <p>اضغطي هنا في كل مرة عشان يظهرلك كلام حب جديد:</p>
+
+      <div id="loveDisplay" class="love-message">اضغطي هنا عشان نبدأ كلام الحب ❤️</div>
+      <button class="level-btn" onclick="nextLoveMessage()" style="justify-content: center; margin-top: 15px;">
+        اضغطي هنا 🌹
+      </button>
+      <p id="loveCounter" style="margin-top: 10px; font-size: 14px; color: #ffb3c6;"></p>
+    </div>
+
+    <!-- معرض الصور التفاعلي الجديد -->
+    <div class="memory-card" style="margin-top: 18px;">
+      <h4>📸 لحظاتنا المميزة</h4>
+      
+      <div class="gallery-item">
+        <img src="photo1.jpg" alt="صورة 1">
+        <p style="margin-top: 12px; font-weight: bold; color: #ffb3c6;">أول صورة سوا: ضحكتك بتنور دنيتي كلها.</p>
+      </div>
+
+      <div class="gallery-item hidden">
+        <img src="photo2.jpg" alt="صورة 2">
+        <p style="margin-top: 12px; font-weight: bold; color: #ffb3c6;">أحلى أيام بقضيها وانتي جنبي يا نور عيني.</p>
+      </div>
+
+      <div class="gallery-item hidden">
+        <img src="photo3.jpg" alt="صورة 3">
+        <p style="margin-top: 12px; font-weight: bold; color: #ffb3c6;">وجودك بيهون عليا أي تعب في الدنيا.</p>
+      </div>
+
+      <div class="gallery-item hidden">
+        <img src="photo4.jpg" alt="صورة 4">
+        <p style="margin-top: 12px; font-weight: bold; color: #ffb3c6;">مع بعض دايماً ومفيش حاجة تفرقنا يا بسبوستي.</p>
+      </div>
+
+      <button class="level-btn" onclick="showNextImage()" style="margin-top: 15px; justify-content: center;">
+        اضغطي هنا لعرض الصورة التالية 🌹
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let audioCtx;
+    let currentLoveIndex = 0;
+    let currentImageIndex = 0;
+
+    const loveMessages = [
+      "بسبوستي ❤️",
+      "بحبك يا بسمة",
+      "يا أجمل حاجة حصلتلي",
+      "يا نور عيوني",
+      "يا حبيبة قلبي وأغلى ما ليا",
+      "بحبك حب ملوش آخر",
+      "ضحكتك بتفرح قلبي من جوه",
+      "وجودك في حياتي أكبر نعمة",
+      "كل يوم بحبك أكتر من اللي قبله",
+      "انتي أماني وراحتي في الدنيا دي",
+      "مستحيل يومي يكمل من غيرك",
+      "يا أطيب قلب عرفته في حياتي",
+      "بحبك بعدد دقات قلبي",
+      "انتي الفرحة اللي كنت بدعي بيها",
+      "كل تفصيلة فيكي بتعجبني",
+      "صوتك بيطمني وبيشيل أي تعب",
+      "انتي أحلى صدفة في عمري",
+      "بعشق عفويتك وطيبتك الجميلة",
+      "وعد مني هفضل جنبك ومعاكي دايماً",
+      "انتي الهوا اللي بتنفسه",
+      "معاكي عرفت طعم السعادة الحقيقي",
+      "يا ست البنات وملكة قلبي",
+      "بحبك حب يملى الدنيا كلها",
+      "انتي النور اللي منور طريقي",
+      "ربنا يخليكي ليا وما يحرمني منك أبداً",
+      "انتي عشقي الأول والأخير يا بسمة",
+      "عنيكي أجمل حاجة ممكن أشوفها",
+      "بحبك في الفرح وفي الزعل وفي كل وقت",
+      "انتي بيتي ومكاني المفضل",
+      "يا أحلى حلم اتحققلي",
+      "كلامك بيهدي قلبي ويريح بالي",
+      "بحبك فوق ما تتخيلي",
+      "انتي أغلى إنسانة في حياتي كلها",
+      "مهما حصل هفضل متمسك بيكي",
+      "يا روح قلبي وعقلي",
+      "بحبك من أول لحظة لحد آخر العمر",
+      "وجودك بيخلي كل حاجة أحلى",
+      "انتي أجمل قصة حب عشتها",
+      "يا ملاكي الحلو يا بسمة",
+      "بحبك بكل ما فيا",
+      "انتي سر ابتسامتي",
+      "مفيش زيِك اتنين في الدنيا",
+      "بحبك حب ثابت ومش بيتغير",
+      "انتي دنيتي كلها",
+      "يا أحلى نعمة من ربنا",
+      "كل لحظة معاكي بتتحسب من عمري",
+      "بحبك أكتر من أي كلام يتقال",
+      "انتي حبي الأبدي",
+      "يا أجمل قدر في حياتي",
+      "بحبك يا بسبوستي وهفضل أحبك على طول ❤️"
+    ];
+
+    function startExperience() {
+      document.getElementById('welcomeScreen').classList.add('hidden');
+      document.getElementById('loader').classList.remove('hidden');
+
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = new AudioContextClass();
+        }
+      }
+
+      const song = document.getElementById('mySong');
+      if (song) {
+        song.load();
+      }
+
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+        document.getElementById('lockScreen').classList.remove('hidden');
+      }, 2000);
+    }
+
+    function checkPass() {
+      const input = document.getElementById('passInput').value.trim();
+      const song = document.getElementById('mySong');
+
+      if (input === '2032008') {
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('memoriesScreen').classList.remove('hidden');
+
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        if (song) {
+          song.currentTime = 0;
+          song.play().catch(e => {
+            console.log("Autoplay prevented:", e);
+          });
+        }
+      } else {
+        document.getElementById('errorMsg').innerText = 'الباسورد مش مظبوط يا روحي، جربي تاني ❤️';
+      }
+    }
+
+    function checkQuiz(btn, isCorrect, resultId) {
+      const res = document.getElementById(resultId);
+      const parent = btn.parentElement;
+      const buttons = parent.getElementsByClassName('opt-btn');
+
+      for (let b of buttons) {
+        b.disabled = true;
+      }
+
+      if (isCorrect) {
+        btn.classList.add('correct');
+        res.style.color = '#2ecc71';
+        res.innerText = 'إجابة صحيحة يا روحي! ❤️';
+      } else {
+        btn.classList.add('wrong');
+        res.style.color = '#ff70a6';
+        res.innerText = 'للأسف مش دي الإجابة، بس ولا يهمك 😉';
+      }
+    }
+
+    function toggleMemory(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+    }
+
+    function nextLoveMessage() {
+      const display = document.getElementById('loveDisplay');
+      const counter = document.getElementById('loveCounter');
+
+      const msg = loveMessages[currentLoveIndex];
+      display.innerText = msg;
+      currentLoveIndex = (currentLoveIndex + 1) % loveMessages.length;
+      const shownNumber = currentLoveIndex === 0 ? loveMessages.length : currentLoveIndex;
+      counter.innerText = "الرسالة رقم " + shownNumber + " من " + loveMessages.length;
+    }
+
+    function showNextImage() {
+      const items = document.querySelectorAll('.gallery-item');
+      items[currentImageIndex].classList.add('hidden');
+      currentImageIndex = (currentImageIndex + 1) % items.length;
+      items[currentImageIndex].classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
